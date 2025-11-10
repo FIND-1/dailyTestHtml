@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>古诗竖排：margin-block 示例</title>
+  <style>
+    body {
+      font-family: "KaiTi", "STKaiti", "FangSong", serif;
+      text-align: center;
+      padding: 20px;
+      background-color: #f9f5eb; /* 宣纸色 */
+    }
+
+    h1 {
+      color: #5d4037;
+    }
+
+    .poem-container {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 30px;
+    }
+
+    .column {
+      width: 35%;
+      border: 1px solid #d7ccc8;
+      padding: 20px;
+      border-radius: 8px;
+      background-color: white;
+    }
+
+    .poem {
+      writing-mode: vertical-rl; /* 竖排从右到左 */
+      font-size: 22px;
+      line-height: 2.2;
+      color: #3e2723;
+    }
+
+    .poem-title {
+      font-weight: bold;
+      font-size: 24px;
+      margin-block-end: 20px; /* 标题与正文之间距离 */
+      color: #1b5e20;
+    }
+
+    .poem-author {
+      font-style: italic;
+      font-size: 18px;
+      margin-block-start: 15px; /* 作者与诗之间距离 */
+      color: #5d4037;
+    }
+
+    .line {
+      margin-block-start: 30px; /* 每句诗之间的上间距 */
+    }
+
+    /* 第二列：无 margin-block，用于对比 */
+    .no-margin .line {
+      margin-block-start: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>📜 文言文竖排排版：margin-block 起始与结束边距</h1>
+  <p>对比：<code>margin-block-start</code> 如何控制诗句间的垂直（块方向）间距</p>
+
+  <div class="poem-container">
+
+    <!-- 左侧：使用 margin-block -->
+    <div class="column">
+      <h2>✅ 使用 <code>margin-block-start</code></h2>
+      <div class="poem">
+        <div class="poem-title">静夜思</div>
+        <div class="line">床前明月光</div>
+        <div class="line">疑是地上霜</div>
+        <div class="line">举头望明月</div>
+        <div class="line">低头思故乡</div>
+        <div class="poem-author">—— 唐·李白</div>
+      </div>
+    </div>
+
+    <!-- 右侧：无 margin-block -->
+    <div class="column">
+      <h2>❌ 未使用 margin-block</h2>
+      <div class="poem no-margin">
+        <div class="poem-title">静夜思</div>
+        <div class="line">床前明月光</div>
+        <div class="line">疑是地上霜</div>
+        <div class="line">举头望明月</div>
+        <div class="line">低头思故乡</div>
+        <div class="poem-author">—— 唐·李白</div>
+      </div>
+    </div>
+
+  </div>
+
+  <hr style="margin: 40px 0; border-color: #d7ccc8;" />
+
+  <h2>🔍 解析：margin-block 在竖排中的意义</h2>
+  <ul style="text-align: left; max-width: 800px; margin: 0 auto; line-height: 1.8;">
+    <li><strong><code>writing-mode: vertical-rl</code></strong>：开启竖排，文字从右向左排列。</li>
+    <li><strong><code>margin-block-start</code></strong>：指向“块级堆叠的起始方向”——在竖排中是<strong>顶部</strong>。</li>
+    <li><strong><code>margin-block-end</code></strong>：指向“块级堆叠的结束方向”——在竖排中是<strong>底部</strong>。</li>
+    <li>因此，<code>margin-block-start: 30px</code> 会在每句诗<strong>上方</strong>留出空白，形成自然分隔。</li>
+    <li>而传统 <code>margin-top</code> 在竖排中语义模糊，逻辑属性更清晰。</li>
+  </ul>
+
+  <p style="margin-top: 20px; font-style: italic; color: #5d4037;">
+    🎨 提示：这种布局常用于书法、古籍、对联等传统文化设计。
+  </p>
+
+</body>
+</html>

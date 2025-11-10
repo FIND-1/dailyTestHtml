@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Splitting a paragraph across three columns</title>
+    <style>
+    p {
+        height: 7em;
+        background: #ff9;
+        columns: 3;
+        column-rule: 1px solid;
+
+    }
+
+    p.fill-auto {
+        column-fill: auto;
+    }
+
+    p.fill-balance {
+        column-fill: balance;
+    }
+
+
+    </style>
+</head>
+
+<body>
+    <p class="fill-auto">
+    本段一次填满一列。由于所有文字都可以填入第一列，所以其他列是空的。
+    </p>
+
+    <p class="fill-balance">
+    这一段试图平衡各列的内容量，使用 CSS <code>balance</code>
+    属性来平衡各列。
+    </p>
+
+
+
+</body>
+
+</html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>字体加载优化示例</title>
+
+  <!-- 🔥 预加载关键字体（提升加载优先级） -->
+ <link 
+  rel="preload" 
+  href="./assets/fonts/Avenir-Book-01.ttf" 
+  as="font" 
+  type="font/ttf" 
+  crossorigin />
+
+  <!-- 💡 字体 CSS 在 head 中引入 -->
+  <link rel="stylesheet" href="./style/font.css" />
+</head>
+<body>
+  <h1>你好，世界！</h1>
+  <p class="title">这是一段使用自定义字体的文本。</p>
+</body>
+</html>

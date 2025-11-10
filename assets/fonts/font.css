@@ -1,0 +1,57 @@
+/* font */
+@font-face {
+    font-family: "Inter";
+    src: url("Inter-Regular.woff2");
+}
+@font-face {
+    font-family: "Fellix TRIAL";
+    src: url("Fellix-SemiBold.otf");
+}
+@font-face {
+    font-family: "Andreas";
+    src: url("Andreas.otf");
+}
+@font-face {
+    font-family: "Avenir";
+    src: url("Avenir.ttc");
+}
+@font-face {
+    font-family: "Avenir Next";
+    src: url("Avenir Next.ttc");
+}
+@font-face {
+    font-family: "Avenir Black";
+    src: url("Avenir-Black-03.ttf");
+}
+@font-face {
+    font-family: "Avenir Heavy";
+    src: url("Avenir-Heavy-05.ttf");
+}
+@font-face {
+    font-family: "Avenir Light";
+    src: url("Avenir-Light-07.ttf");
+}
+@font-face {
+    font-family: "Avenir Medium";
+    src: url("Avenir-Medium-09.ttf");
+}
+@font-face {
+    font-family: "Avenir Roman";
+    src: url("Avenir-Roman-12.ttf");
+}
+@font-face {
+    font-family: "Avenir Book";
+    src: url("Avenir-Book-01.ttf");
+}
+@font-face {
+    font-family: "Tajawal Medium";
+    src: url("Tajawal-Medium.ttf");
+  }
+  @font-face {
+    font-family: "Tajawal Regular";
+    src: url("Tajawal-Regular.ttf");
+  }
+  @font-face {
+    font-family: "Tajawal Bold";
+    src: url("Tajawal-Bold.ttf");
+  }

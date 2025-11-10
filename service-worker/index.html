@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Service Worker 示例</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            text-align: center;
+            margin-top: 80px;
+        }
+
+        h1 {
+            color: #007aff;
+        }
+
+        button {
+            padding: 8px 16px;
+            font-size: 16px;
+            margin-top: 20px;
+            cursor: pointer;
+            border: none;
+            border-radius: 6px;
+            background-color: #007aff;
+            color: white;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background-color: #005ddc;
+        }
+    </style>
+</head>
+
+<body>
+    <!--  启动事项: 用本地静态服务器启动（HTTPS 或 localhost）
+            在 dailyTestHtml 目录里运行其一：
+
+            # 任选一个（都行）
+            npx serve .               # 默认端口提示为 http://localhost:3000
+            # 或
+            npx http-server -c-1 -p 3000
+            # 或（你用 Vite）
+            npx vite --open 
+
+        根本解决仍是：不要用 Node 去执行 sw.js，而是让浏览器通过 register() 去加载它。
+        -->
+    <h1>🌐 Service Worker 离线缓存示例</h1>
+    <em>注意启动服务要使用: 用本地静态服务器启动（HTTPS 或 localhost）</em>
+    <p id="status">加载中...</p>
+    <button id="reload">刷新页面</button>
+
+    <script>
+        const statusEl = document.getElementById('status');
+
+        // 注册 Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', async () => {
+                try {
+                    const registration = await navigator.serviceWorker.register('/sw.js');
+                    console.log('✅ Service Worker 注册成功:', registration);
+                    statusEl.textContent = '✅ 已注册 Service Worker';
+                } catch (error) {
+                    console.error('❌ 注册失败:', error);
+                    statusEl.textContent = '❌ Service Worker 注册失败';
+                }
+            });
+        } else {
+            statusEl.textContent = '⚠️ 当前浏览器不支持 Service Worker';
+        }
+
+        document.getElementById('reload').addEventListener('click', () => {
+            window.location.reload();
+        });
+    </script>
+</body>
+
+</html>

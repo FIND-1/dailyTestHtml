@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>英文 vs 阿拉伯语：margin-inline 实际对比</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+
+    .demo {
+      display: flex;
+      justify-content: space-around;
+      margin: 40px 0;
+    }
+
+    .lang-container {
+      width: 45%;
+      padding: 15px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+    }
+
+    .box {
+      width: 80px;
+      height: 40px;
+      background-color: #007acc;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .spacer {
+      margin-inline-start: 50px; /* 关键：逻辑边距 */
+      margin-inline-end: 20px;
+      background-color: #e60;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🌍 英文（LTR） vs 阿拉伯语（RTL）：margin-inline 实际效果对比</h1>
+  <p><strong>注意看中间蓝色块的边距方向：</strong></p>
+  <ul>
+    <li>✅ <code>margin-inline-start</code>：在 LTR 中是左边距，在 RTL 中是右边距</li>
+    <li>❌ 如果用 <code>margin-left</code>，在阿拉伯语中会错乱</li>
+  </ul>
+
+  <div class="demo">
+    <!-- 英文：LTR -->
+    <div class="lang-container" dir="ltr" style="direction: ltr">
+      <h2>🇬🇧 English (LTR)</h2>
+      <p>Text flows from <strong>left to right</strong>.</p>
+      <div style="display: flex; gap: 10px;">
+        <div class="box">A</div>
+        <div class="box spacer">B</div>
+        <div class="box">C</div>
+      </div>
+      <p style="margin-top: 10px; font-size: 14px;">
+        B has <code>margin-inline-start: 50px</code> → appears as <strong>left margin</strong>
+      </p>
+    </div>
+
+    <!-- 阿拉伯语：RTL -->
+    <div class="lang-container" dir="rtl" style="direction: rtl">
+      <h2>🇸🇦 العربية (RTL)</h2>
+      <p>النص يتدفق من <strong>اليمين إلى اليسار</strong>.</p>
+      <div style="display: flex; gap: 10px;">
+        <div class="box">أ</div>
+        <div class="box spacer">ب</div>
+        <div class="box">ج</div>
+      </div>
+      <p style="margin-top: 10px; font-size: 14px;">
+        ب لديه <code>margin-inline-start: 50px</code> → يظهر كـ <strong>هوامش يمين</strong>
+      </p>
+    </div>
+  </div>
+
+  <hr />
+
+  <h2>🔍 总结：margin-inline-start 到底做了什么？</h2>
+  <table border="1" cellpadding="8" cellspacing="0">
+    <tr>
+      <th>语言</th>
+      <th>文本方向</th>
+      <th><code>margin-inline-start</code></th>
+      <th>实际效果</th>
+    </tr>
+    <tr>
+      <td>English</td>
+      <td>LTR (左→右)</td>
+      <td>50px</td>
+      <td>左边距 50px ✅</td>
+    </tr>
+    <tr>
+      <td>العربية</td>
+      <td>RTL (右→左)</td>
+      <td>50px</td>
+      <td>右边距 50px ✅（起始边是右边）</td>
+    </tr>
+  </table>
+
+  <h3>💡 为什么这很重要？</h3>
+  <p>如果你用 <code>margin-left: 50px</code>，在阿拉伯语页面中，B 块会向左偏移，破坏 RTL 布局。</p>
+  <p>而 <code>margin-inline-start</code> 会<strong>自动判断“起始边”</strong>，无论 LTR 还是 RTL 都正确！</p>
+
+</body>
+</html>

@@ -1,0 +1,216 @@
+
+/* 
+  `font-display` 是 CSS 中用于控制**自定义字体加载行为**的一个关键属性，它决定了字体在加载过程中如何显示文本，从而影响用户体验和性能。
+  MDN: https://developer.mozilla.org/zh-CN/docs/Web/CSS/@font-face/font-display
+---
+
+## ✅ `font-display` 的 5 个属性值（按使用频率排序）
+
+| 值 | 作用 | 推荐场景 |
+|----|------|----------|
+| `swap` | 🔥 优先显示文本（用后备字体），加载完再替换 | ✅ 推荐，避免白屏 |
+| `fallback` | 短延迟内等待字体，否则用后备字体 | ✅ 平衡策略 |
+| `optional` | 字体可选：缓存中有就用，否则直接用系统字体 | ✅ 弱网友好 |
+| `block` | 阻塞期 + 交换期（可能导致 FOIT） | ⚠️ 不推荐 |
+| `auto` | 由浏览器决定（通常等同于 `block`） | ❌ 避免使用 |
+
+---
+
+### 1. `swap` —— **推荐使用 ✅**
+
+#### 📌 行为：
+- **立即显示文本**，使用系统字体（如 sans-serif）
+- 自定义字体加载完成后，**自动替换**
+
+#### ✅ 优点：
+- 无白屏（No FOIT）
+- 用户能立刻看到内容
+
+#### ❌ 缺点：
+- 会有“字体闪动”（FOUT，Flash of Unstyled Text）
+
+> 💡 适合大多数网页，尤其是内容型网站（博客、新闻、电商）
+
+---
+
+### 2. `fallback` —— **推荐用于关键字体**
+
+
+#### 📌 行为：
+- 提供一个**极短的阻塞窗口**（约 100ms）
+- 如果字体没加载完，先用**不可见的文本**（透明）
+- 然后进入**交换期**：字体加载完后立即替换
+
+#### ✅ 优点：
+- 比 `swap` 更少闪动
+- 比 `block` 更快显示内容
+
+> 💡 适合品牌字体、标题字体等“希望用自定义字体，但不能太慢”的场景
+
+---
+
+### 3. `optional` —— **弱网环境最佳选择 ✅**
+
+#### 📌 行为：
+- 浏览器决定是否加载字体
+- 通常：**只在缓存中有时才使用**
+- 否则：**直接用系统字体，不下载**
+
+#### ✅ 优点：
+- 最快响应
+- 不浪费流量
+
+#### ❌ 缺点：
+- 用户可能永远看不到自定义字体
+
+> 💡 适合移动端、低网速用户优先的项目
+
+---
+
+### 4. `block` —— **不推荐 ⚠️**
+
+#### 📌 行为：
+- **阻塞期**：最长 3 秒，文本不可见（白屏）
+- **交换期**：字体加载完后替换
+
+#### ❌ 缺点：
+- 容易导致 **FOIT（Flash of Invisible Text）**
+- 用户体验差
+
+> ❌ 除非特殊需求，否则避免使用
+
+---
+
+### 5. `auto` —— **由浏览器决定 ❌**
+
+```css
+font-display: auto;
+```
+
+#### 📌 行为：
+- 没有统一标准
+- 大多数浏览器实现为 `block`
+
+> ❌ 建议不要用，行为不可控
+
+---
+
+## ✅ 对比总结表
+
+| 值 | 阻塞时间 | 替换行为 | 是否推荐 | 典型场景 |
+|-----|----------|----------|----------|----------|
+| `swap` | 无 | 立即用后备字体，加载完替换 | ✅ 强烈推荐 | 内容网站、博客 |
+| `fallback` | 极短（~100ms） | 先透明，后替换 | ✅ 推荐 | 品牌字体、标题 |
+| `optional` | 无 | 只在缓存中使用 | ✅ 推荐 | 移动端、弱网 |
+| `block` | 最长 3s | 白屏后替换 | ❌ 不推荐 | 无 |
+| `auto` | 由浏览器定 | 不确定 | ❌ 避免 | 无 |
+
+---
+
+
+✅ 总结：  
+> **`font-display: swap` 是现代 Web 开发的默认选择**，兼顾性能与体验。  
+> 根据业务需求，可选用 `fallback` 或 `optional` 进一步优化。
+
+ */
+
+/* font.css */
+@font-face {
+  font-family: "Avenir Heavy";
+  src: url("../assets/fonts/Arabic-Bold_2.ttf") format('truetype'); /* 注意格式是 truetype 而不是 opentype */
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Avenir Book";
+  src: url("../assets/fonts/Avenir-Book-01.ttf") format('truetype'); /* 注意格式是 truetype 而不是 opentype */
+}
+/* @font-face {
+  font-family: "Avenir Light";
+  src: url("Arabic-Light_0.ttf");
+}
+@font-face {
+  font-family: "Avenir Medium";
+  src: url("Arabic-Roman_0.ttf");
+}
+@font-face {
+  font-family: "Avenir Roman";
+  src: url("Arabic-Roman_0.ttf");
+}
+@font-face {
+  font-family: "Andreas";
+  src: url("Arabic-Roman_0.ttf");
+}
+@font-face {
+  font-family: "Tajawal Regular";
+  src: url("Tajawal-Regular.ttf");
+}
+@font-face {
+  font-family: "Tajawal Medium";
+  src: url("Tajawal-Medium.ttf");
+}
+@font-face {
+  font-family: "Tajawal Black";
+  src: url("Tajawal-Black.ttf");
+}
+@font-face {
+  font-family: "Tajawal ExtraBold";
+  src: url("Tajawal-ExtraBold.ttf");
+}
+@font-face {
+  font-family: "Tajawal ExtraLight";
+  src: url("Tajawal-ExtraLight.ttf");
+}
+@font-face {
+  font-family: "Tajawal Light";
+  src: url("Tajawal-Light.ttf");
+}
+@font-face {
+  font-family: "Tajawal Bold";
+  src: url("Tajawal-Bold.ttf");
+}
+@font-face {
+  font-family: "Zain-Black";
+  src: url("Tajawal-Light.ttf");
+}
+@font-face {
+  font-family: "Zain-Bold";
+  src: url("Tajawal-Light.ttf");
+}
+@font-face {
+  font-family: "Zain-ExtraBold";
+  src: url("Tajawal-Light.ttf");
+}
+@font-face {
+  font-family: "Zain-ExtraLight";
+  src: url("Tajawal-Light.ttf");
+}
+@font-face {
+  font-family: "Zain-Light";
+  src: url("Tajawal-Light.ttf");
+}
+@font-face {
+  font-family: "Zain-Regular";
+  src: url("Tajawal-Light.ttf");
+} */
+
+/* 应用字体 */
+h1, .title {
+  font-family: 'Avenir Heavy', sans-serif; 
+  font-weight: 600;
+}
+
+/*  font-family :用于指定字体族（字体堆栈）的 CSS 属性
+    语法格式: font-family: "首选字体", "备选字体1", "备选字体2", 通用字体族;
+    font-family: 'Avenir Book', 'Helvetica Neue', Arial, sans-serif;
+     使用顺序: 'Avenir Book' => 'Helvetica Neue'（Mac 常见无衬线字体）=> Arial （Windows 常见字体）=> sans-serif (系统默认无衬线字体）
+ */
+
+/*
+ 若只写 font-family: 'Avenir Book';  字体加载失败时，页面会降级到默认字体(会很难看)
+  推荐写法: font-family: 'Avenir Book', 通用字体族;
+ */
+body, p, .text {
+  font-family: 'Avenir Book', sans-serif; 
+  font-weight: 400;
+}

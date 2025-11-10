@@ -1,0 +1,24 @@
+{
+  "name": "PWA",
+  "short_name": "PWA Demo",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#3367d6",
+  "description": "这是一个简单的渐进式 Web 应用示例。",
+  "icons": [
+    {
+      "src": "../assets/icon/icon-512.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "../assets/icon/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "appid": "",
+  "versionName": "",
+  "versionCode": ""
+}

@@ -1,0 +1,18 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug first-video-click.html",
+            "type": "pwa-chrome",
+            "request": "launch",
+            "url": "http://127.0.0.1:5500/first-video-click.html",
+            "webRoot": "${workspaceFolder}",
+            "breakOnLoad": true,
+            "sourceMaps": true,
+            "smartStep": true,
+            "skipFiles": [
+                "<node_internals>/**"
+            ]
+        }
+    ]
+}

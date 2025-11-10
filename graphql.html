@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Native GraphQL Demo</title>
+</head>
+<body>
+<h1>GitHub Repositories (Native GraphQL)</h1>
+<div id="app">Loading...</div>
+
+<script>
+    // 🔑 GitHub Personal Access Token（用于认证，避免请求限制）
+    // 生成地址：https://github.com/settings/tokens → 选择 "Fine-grained token"，权限只需 "Public repositories"
+    const GITHUB_TOKEN = '';
+
+    // 📜 GraphQL 查询语句（类似 SQL，但用于 GraphQL API）
+    // - query GetUserRepos($login: String!)：定义一个带参数的查询，$login 是字符串类型且必填
+    // - user(login: $login)：调用 GitHub API 的 user 字段，传入用户名
+    // - 只请求我们需要的字段：name, repositories（及其子字段），避免多余数据
+    const query = `
+      query GetUserRepos($login: String!) {
+        user(login: $login) {
+          name
+          repositories(first: 5, orderBy: { field: STARGAZERS, direction: DESC }) {
+            nodes {
+              name
+              description
+              stargazerCount
+              url
+            }
+          }
+        }
+      }
+    `;
+
+    /**
+     * 使用原生 XMLHttpRequest 发起 GraphQL 请求（避免 fetch 在某些本地服务器下的 CORS 问题）
+     * @param {string} username - GitHub 用户名
+     * @returns {Promise} 返回解析后的用户仓库数据
+     */
+    async function fetchRepos(username) {
+        return new Promise((resolve, reject) => {
+            // 1️⃣ 创建 XMLHttpRequest 对象（原生浏览器 API）
+            const xhr = new XMLHttpRequest();
+
+            // 2️⃣ 配置请求：POST 到 GitHub GraphQL 端点
+            xhr.open('POST', 'https://api.github.com/graphql');
+
+            // 3️⃣ 设置请求头
+            xhr.setRequestHeader('Content-Type', 'application/json'); // GraphQL 要求 JSON 格式
+            if (GITHUB_TOKEN) {
+                xhr.setRequestHeader('Authorization', `Bearer ${GITHUB_TOKEN}`); // 认证头
+            }
+
+            // 4️⃣ 定义成功回调
+            xhr.onload = function() {
+                if (xhr.status === 200) {
+                    const json = JSON.parse(xhr.responseText);
+
+                    // ❌ 处理 GraphQL 层面的错误（如字段不存在、参数错误）
+                    if (json.errors) {
+                        console.error('GraphQL Errors:', json.errors);
+                        document.getElementById('app').innerHTML = `<p style="color:red">Error: ${json.errors[0].message}</p>`;
+                        reject(new Error(json.errors[0].message));
+                        return;
+                    }
+
+                    // ✅ 提取数据
+                    const user = json.data.user;
+                    if (!user) {
+                        document.getElementById('app').innerHTML = `<p>User not found</p>`;
+                        resolve(null);
+                        return;
+                    }
+
+                    // 🖼️ 渲染结果到页面
+                    const repos = user.repositories.nodes;
+                    document.getElementById('app').innerHTML = `
+                <h2>${user.name || username}'s Top Repos</h2>
+                <ul style="list-style: none; padding: 0;">
+                  ${repos.map(repo => `
+                    <li style="margin: 1rem 0; padding: 1rem; border: 1px solid #eee;">
+                      <a href="${repo.url}" target="_blank"><strong>${repo.name}</strong></a>
+                      <p>${repo.description || 'No description'}</p>
+                      <small>⭐ ${repo.stargazerCount}</small>
+                    </li>
+                  `).join('')}
+                </ul>
+              `;
+                    resolve(json.data);
+                } else {
+                    // ❌ HTTP 层面错误（如 401 未授权、403 被限流）
+                    reject(new Error(`HTTP ${xhr.status}: ${xhr.statusText}`));
+                }
+            };
+
+            // 5️⃣ 定义网络错误回调（如断网、DNS 失败）
+            xhr.onerror = function() {
+                reject(new Error('Network error'));
+            };
+
+            // 6️⃣ 发送请求体（包含 query 和 variables）
+            xhr.send(JSON.stringify({
+                query: query,        // GraphQL 查询字符串
+                variables: { login: username } // 查询参数
+            }));
+        });
+    }
+
+    // ▶️ 启动查询：获取 Linus Torvalds 的仓库
+    fetchRepos('torvalds').catch(console.error);
+</script>
+</body>
+</html>

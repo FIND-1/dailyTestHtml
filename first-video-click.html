@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Canvas + Video 截取第4秒画面</title>
+</head>
+<body>
+    <h3>Canvas + Video(基于本地视频) 点击截取第4秒画面</h3>
+   <video 
+  width="100%" 
+  id="video" 
+  src="./assets/video/lendingClub-Desktop-V722.mp4"
+  crossorigin="anonymous"
+  controls
+></video>
+    <div>
+        <button id="btn">点我截取第4秒画面</button>
+    </div>
+    <h3>截取的画面</h3>
+    <div>
+        <img width="100%" id="img" src="" alt="截图将显示在这里" />
+    </div>
+
+    <script>
+        const tartTime =  4;
+        const video = document.getElementById("video");
+        const btn = document.getElementById("btn");
+        const img = document.getElementById("img");
+
+        // 核心函数：截取指定时间点的画面
+        const captureFrame = async (videoElement, timeInSeconds) => {
+            return new Promise((resolve) => {
+                const canvas = document.createElement("canvas");
+                const ctx = canvas.getContext("2d");
+
+                let isCaptured = false;
+
+                // 等待视频元数据加载完成
+                const onLoadedMetadata = () => {
+                    console.log('Metadata loaded');
+                    if (!isCaptured) {
+                        // 设置要截取的时间点
+                        videoElement.currentTime = timeInSeconds;
+                    }
+                };
+
+                // 时间跳转完成，可以截图
+                const onSeeked = () => {
+                    console.log('Seeked to', timeInSeconds);
+                    if (!isCaptured) {
+                        canvas.width = videoElement.videoWidth;
+                        canvas.height = videoElement.videoHeight;
+
+                        // 绘制当前帧到 canvas
+                        ctx.drawImage(videoElement, 0, 0, canvas.width, canvas.height);
+
+                        // 转为 base64 图片数据
+                        const dataUrl = canvas.toDataURL("image/jpeg");
+                        console.log('Generated data URL:', dataUrl);
+
+                        isCaptured = true;
+
+                        // 清理事件监听
+                        videoElement.removeEventListener("loadedmetadata", onLoadedMetadata);
+                        videoElement.removeEventListener("seeked", onSeeked);
+                        videoElement.removeEventListener("error", onError);
+
+                        // 清理 canvas
+                        canvas.width = 0;
+                        canvas.height = 0;
+
+                        resolve(dataUrl);
+                    }
+                };
+
+                // 处理错误
+                const onError = (err) => {
+                    console.error("视频加载失败，无法截图", err);
+                    resolve("");
+                };
+
+                // 移除已存在的监听器
+                videoElement.removeEventListener("loadedmetadata", onLoadedMetadata);
+                videoElement.removeEventListener("seeked", onSeeked);
+                videoElement.removeEventListener("error", onError);
+
+                // 绑定事件
+                videoElement.addEventListener("loadedmetadata", onLoadedMetadata);
+                videoElement.addEventListener("seeked", onSeeked);
+                videoElement.addEventListener("error", onError);
+
+                // 如果元数据已加载，手动触发
+                if (videoElement.readyState >= 1) {
+                    onLoadedMetadata();
+                } else {
+                    videoElement.load(); // 确保视频开始加载
+                }
+            });
+        };
+
+        // 点击按钮截取第4秒
+        btn.addEventListener("click", async () => {
+            const thumb = await captureFrame(video, tartTime);
+            if (thumb) {
+                img.src = thumb;
+                video.poster = thumb; // 设置为视频封面
+            } else {
+                console.error('Failed to capture frame');
+            }
+        });
+
+
+    </script>
+</body>
+</html>

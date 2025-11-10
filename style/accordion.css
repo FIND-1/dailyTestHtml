@@ -1,0 +1,48 @@
+/* styles.css */
+body {
+  font-family: Arial, sans-serif;
+}
+
+.accordion {
+  width: 50%;
+  margin: 20px auto;
+}
+
+.accordion-item {
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.accordion-button {
+  background-color: transparent;
+  border: none;
+  width: 100%;
+  padding: 10px 0;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  font-size: 18px;
+  position: relative;
+}
+
+.accordion-button::after {
+  content: '\25BC';
+  font-size: 14px;
+  color: #666;
+  float: right;
+  margin-left: 5px;
+}
+
+.accordion-button.active::after {
+  content: '\25B2';
+}
+
+.accordion-content {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease-out;
+  padding: 0 10px;
+}
+
+.accordion-content p {
+  margin: 10px 0;
+}

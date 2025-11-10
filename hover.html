@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>防抖 Hover 效果 - 最终落点触发</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 40px;
+      background: #f9f9f9;
+    }
+
+    .box-container {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .box {
+      width: 120px;
+      height: 80px;
+      background: #ffffff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: #333;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    /* 实际生效的 hover 样式：红色阴影 */
+    .box.delay-hover {
+      box-shadow: 0 8px 16px rgba(255, 0, 0, 0.6);
+      transform: translateY(-4px);
+      border-color: #ff3333;
+    }
+
+    .note {
+      text-align: center;
+      margin-top: 30px;
+      color: #666;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2 style="text-align: center;">防抖 Hover 效果演示</h2>
+  <p class="note">快速滑过盒子不会触发红色阴影，只有停留超过 150ms 才会生效。</p>
+
+  <div class="box-container">
+    <div class="box" data-delay>盒子 1</div>
+    <div class="box" data-delay>盒子 2</div>
+    <div class="box" data-delay>盒子 3</div>
+    <div class="box" data-delay>盒子 4</div>
+    <div class="box" data-delay>盒子 5</div>
+  </div>
+
+  <script>
+    let currentHoverBox = null; // 当前最终停留的盒子
+    let hoverTimeout = null; // 全局计时器
+
+    function handleMouseEnter(box) {
+      if (hoverTimeout) {
+        clearTimeout(hoverTimeout); // 清除之前的计时器
+      }
+
+      // 设置新的计时器，延迟后检查是否仍停留在该盒子上
+      hoverTimeout = setTimeout(() => {
+        if (currentHoverBox === box) {
+          box.classList.add('delay-hover');
+        }
+      }, 150); // 延迟 150ms
+    }
+
+    function handleMouseLeave(box) {
+      if (hoverTimeout) {
+        clearTimeout(hoverTimeout); // 清除计时器
+      }
+
+      // 移除效果类
+      box.classList.remove('delay-hover');
+
+      // 更新当前最终停留的盒子为 null
+      if (currentHoverBox === box) {
+        currentHoverBox = null;
+      }
+    }
+
+    document.querySelectorAll('.box[data-delay]').forEach(box => {
+      box.addEventListener('mouseenter', () => {
+        currentHoverBox = box; // 更新当前最终停留的盒子
+        handleMouseEnter(box);
+      });
+
+      box.addEventListener('mouseleave', () => {
+        handleMouseLeave(box);
+      });
+    });
+  </script>
+
+</body>
+</html>

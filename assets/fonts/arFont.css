@@ -1,0 +1,76 @@
+@font-face {
+  font-family: "Avenir Heavy";
+  src: url("Arabic-Bold_2.ttf");
+}
+@font-face {
+  font-family: "Avenir Book";
+  src: url("Arabic-Light_0.ttf");
+}
+@font-face {
+  font-family: "Avenir Light";
+  src: url("Arabic-Light_0.ttf");
+}
+@font-face {
+  font-family: "Avenir Medium";
+  src: url("Arabic-Roman_0.ttf");
+}
+@font-face {
+  font-family: "Avenir Roman";
+  src: url("Arabic-Roman_0.ttf");
+}
+@font-face {
+  font-family: "Andreas";
+  src: url("Arabic-Roman_0.ttf");
+}
+@font-face {
+  font-family: "Tajawal Regular";
+  src: url("Tajawal-Regular.ttf");
+}
+@font-face {
+  font-family: "Tajawal Medium";
+  src: url("Tajawal-Medium.ttf");
+}
+@font-face {
+  font-family: "Tajawal Black";
+  src: url("Tajawal-Black.ttf");
+}
+@font-face {
+  font-family: "Tajawal ExtraBold";
+  src: url("Tajawal-ExtraBold.ttf");
+}
+@font-face {
+  font-family: "Tajawal ExtraLight";
+  src: url("Tajawal-ExtraLight.ttf");
+}
+@font-face {
+  font-family: "Tajawal Light";
+  src: url("Tajawal-Light.ttf");
+}
+@font-face {
+  font-family: "Tajawal Bold";
+  src: url("Tajawal-Bold.ttf");
+}
+@font-face {
+  font-family: "Zain-Black";
+  src: url("Tajawal-Light.ttf");
+}
+@font-face {
+  font-family: "Zain-Bold";
+  src: url("Tajawal-Light.ttf");
+}
+@font-face {
+  font-family: "Zain-ExtraBold";
+  src: url("Tajawal-Light.ttf");
+}
+@font-face {
+  font-family: "Zain-ExtraLight";
+  src: url("Tajawal-Light.ttf");
+}
+@font-face {
+  font-family: "Zain-Light";
+  src: url("Tajawal-Light.ttf");
+}
+@font-face {
+  font-family: "Zain-Regular";
+  src: url("Tajawal-Light.ttf");
+}

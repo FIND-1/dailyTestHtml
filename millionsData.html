@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>100 万行虚拟列表 - 无白屏版</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            height: 600px;
+            overflow-y: auto;
+            border: 1px solid #ccc;
+            position: relative;
+        }
+
+        .spacer {
+            width: 1px;
+            opacity: 0;
+        }
+
+        #items-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            transform: translateY(0);
+            transition: none;
+            will-change: transform; /* 启用 GPU 加速，提升滚动流畅度 */
+        }
+
+        .item {
+            height: 40px;
+            padding: 10px;
+            box-sizing: border-box;
+            border-bottom: 1px solid #eee;
+            background: white;
+        }
+
+        .item:hover {
+            background: #f0f8ff;
+        }
+    </style>
+</head>
+<body>
+
+<h2>100 万行虚拟列表（无白屏、无闪烁、边界安全）</h2>
+<p>移除节流 + 增强缓冲，彻底解决快速滚动白屏问题</p>
+
+<div class="container" id="list">
+    <div class="spacer" id="spacer"></div>
+    <div id="items-container"></div>
+</div>
+
+<script>
+    const TOTAL_COUNT = 1_000_000;
+    const ITEM_HEIGHT = 40;
+    const REAL_TOTAL_HEIGHT = TOTAL_COUNT * ITEM_HEIGHT;
+    const MAX_SAFE_HEIGHT = 16_000_000;
+
+    const DISPLAY_HEIGHT = Math.min(REAL_TOTAL_HEIGHT, MAX_SAFE_HEIGHT);
+    const COMPRESSION_RATIO = REAL_TOTAL_HEIGHT / DISPLAY_HEIGHT;
+
+    const container = document.getElementById('list');
+    const spacer = document.getElementById('spacer');
+    const itemsContainer = document.getElementById('items-container');
+
+    spacer.style.height = DISPLAY_HEIGHT + 'px';
+
+    // 生成数据
+    // const data = Array.from({ length: TOTAL_COUNT }, (_, i) => ({
+    //     id: i,
+    //     name: `商品 ${i.toLocaleString()}`,
+    //     price: Math.round(Math.random() * 1000)
+    // }));
+    // === 固定种子的伪随机函数（确保每次生成一致）===
+    function createSeededRandom(seed = 12345) {
+        let state = seed;
+        return () => {
+            state = (state * 1664525 + 1013904223) % Math.pow(2, 32);
+            return state / Math.pow(2, 32);
+        };
+    }
+
+    // 创建一个可复现的随机函数（固定种子）
+    const seededRandom = createSeededRandom(42); // 任意固定数字作为种子
+
+    // 一次性生成全部数据（每次结果相同）
+    const data = Object.freeze(
+        Array.from({ length: TOTAL_COUNT }, (_, i) =>
+            Object.freeze({
+                id: i,
+                name: `商品 ${i.toLocaleString()}`,
+                price: Math.floor(seededRandom() * 1000)
+            })
+        )
+    );
+
+    // 增大缓冲区：+30 而不是 +20，进一步防白屏
+    const VISIBLE_COUNT = Math.ceil(600 / ITEM_HEIGHT) + 30;
+
+    // 创建元素池
+    const itemPool = [];
+    for (let i = 0; i < VISIBLE_COUNT; i++) {
+        const item = document.createElement('div');
+        item.className = 'item';
+        itemsContainer.appendChild(item);
+        itemPool.push(item);
+    }
+
+    let lastStartIndex = -1;
+
+    function render(startIndex, endIndex) {
+        startIndex = Math.max(0, Math.min(startIndex, TOTAL_COUNT - 1));
+        endIndex = Math.max(startIndex, Math.min(endIndex, TOTAL_COUNT));
+
+        if (startIndex === lastStartIndex) return;
+        lastStartIndex = startIndex;
+
+        const renderCount = Math.min(itemPool.length, endIndex - startIndex);
+
+        for (let i = 0; i < renderCount; i++) {
+            const idx = startIndex + i;
+            if (idx >= TOTAL_COUNT) break;
+            const el = itemPool[i];
+            el.textContent = `${data[idx].id}: ${data[idx].name} - ¥${data[idx].price}`;
+            el.style.display = 'block';
+        }
+
+        for (let i = renderCount; i < itemPool.length; i++) {
+            itemPool[i].style.display = 'none';
+        }
+
+        const translateY = Math.round((startIndex * ITEM_HEIGHT) / COMPRESSION_RATIO);
+        itemsContainer.style.transform = `translateY(${translateY}px)`;
+    }
+
+    // === 滚动监听（无节流，每帧都渲染）===
+    let ticking = false;
+
+    container.addEventListener('scroll', () => {
+        if (!ticking) {
+            requestAnimationFrame(() => {
+                const scrollTop = container.scrollTop;
+                const clientHeight = container.clientHeight;
+                const scrollHeight = container.scrollHeight;
+
+                const clampedScrollTop = Math.min(scrollTop, scrollHeight - clientHeight);
+                const visibleCount = Math.ceil(clientHeight / ITEM_HEIGHT) + 30;
+
+                const realScrollTop = scrollTop * COMPRESSION_RATIO;
+                let startIndex = Math.floor(realScrollTop / ITEM_HEIGHT);
+                let endIndex = startIndex + visibleCount;
+
+
+                // 滚到底部时强制对齐
+                if (clampedScrollTop >= scrollHeight - clientHeight - 1) {
+                    startIndex = TOTAL_COUNT - visibleCount;
+                    endIndex = TOTAL_COUNT;
+                    if (startIndex < 0) startIndex = 0;
+                }
+
+                // 边界兜底
+                if (startIndex >= TOTAL_COUNT) {
+                    startIndex = TOTAL_COUNT - 1;
+                    endIndex = TOTAL_COUNT;
+                }
+
+                render(startIndex, endIndex);
+                ticking = false;
+            });
+            ticking = true;
+        }
+    });
+
+    // 初始渲染
+    render(0, VISIBLE_COUNT);
+    console.log("✅ 虚拟列表已初始化，总数据量:", TOTAL_COUNT);
+</script>
+
+</body>
+</html>

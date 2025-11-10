@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>Canvas 图片压缩示例</title>
+    <style>
+        /* 预览图片样式 */
+        .preview {
+            width: 300px;
+            height: auto;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+<!-- 文件选择输入框 -->
+<input type="file" id="imageLoader" name="imageLoader" accept="image/*"/>
+<!-- 预览图片区域 -->
+<img class="preview" id="previewImg" src="" alt="Image preview...">
+
+<canvas id="myCanvas" style="display:none;"></canvas>
+
+<script>
+    // 获取相关 DOM 元素
+    const imageLoader = document.getElementById('imageLoader');
+    const previewImg = document.getElementById('previewImg');
+    const canvas = document.getElementById('myCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // 当用户选择图片时触发
+    imageLoader.addEventListener('change', handleImage, false);
+
+    /**
+     * 处理图片加载与预览
+     * @param e - 事件对象
+     */
+    function handleImage(e) {
+        const reader = new FileReader();
+        reader.onload = function(event){
+            const img = new Image();
+            img.onload = function() {
+                // 显示原图预览
+                previewImg.src = event.target.result;
+
+                // 设置最大宽度/高度（根据需求调整）
+                let maxWidth = 1200, maxHeight = 1200;
+                let width = img.width, height = img.height;
+
+                // 根据原始尺寸按比例缩小
+                if (width > height && width > maxWidth) {
+                    height = Math.round(height * maxWidth / width);
+                    width = maxWidth;
+                } else if (height > maxHeight) {
+                    width = Math.round(width * maxHeight / height);
+                    height = maxHeight;
+                }
+
+                // 设置 canvas 尺寸，并绘制图片
+                canvas.width = width;
+                canvas.height = height;
+                ctx.drawImage(img, 0, 0, width, height);
+
+                // 调用 compressImage 函数进行压缩
+                compressImage(canvas, 'image/jpeg', 0.8); // quality 设置为 0.8
+            };
+            img.src = event.target.result;
+        };
+        reader.readAsDataURL(e.target.files[0]);
+    }
+
+    /**
+     * 压缩图片并生成 Blob 对象
+     * @param canvas - 已绘制图片的 Canvas 对象
+     * @param mimeType - 输出图片格式（如 'image/jpeg'）
+     * @param quality - 压缩质量（0~1）
+     */
+    function compressImage(canvas, mimeType, quality) {
+        canvas.toBlob(function(blob) {
+            console.log('压缩后大小:', blob.size, '字节');
+            // 在这里可以将 blob 上传到服务器
+            uploadImage(blob);
+        }, mimeType, quality);
+    }
+
+    /**
+     * 模拟上传图片函数
+     * @param blob - 要上传的 Blob 对象
+     */
+    function uploadImage(blob) {
+        // 创建 FormData 对象，用于模拟表单提交
+        const formData = new FormData();
+        formData.append('compressedImage', blob, 'compressed.jpg'); // 第三个参数是文件名
+        console.log('正在上传...');
+        // 使用 fetch 或 XMLHttpRequest 发送请求...
+    }
+</script>
+</body>
+</html>

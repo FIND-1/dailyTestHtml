@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>字体布局偏移对比测试</title>
+
+  <!-- 🔥 预加载字体（提升加载速度） -->
+  <link 
+    rel="preload" 
+    href="./assets/fonts/Avenir-Book-01.ttf" 
+    as="font" 
+    type="font/ttf" 
+    crossorigin />
+
+  <!-- 💡 切换下面两个 CSS 文件进行对比 -->
+  <!-- ❌ 测试未优化版本 -->
+  <!-- <link rel="stylesheet" href="./style/font-unoptimized.css" /> -->
+
+  <!-- ✅ 测试优化版本 -->
+  <link rel="stylesheet" href="./style/font-optimized.css" />
+
+  <style>
+    body {
+      margin: 40px;
+      background: #f9f9f9;
+    }
+
+    .content {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+    }
+
+    p {
+      font-size: 1.2rem;
+      background: #eee;
+      padding: 10px;
+      border-left: 4px solid #007bff;
+    }
+  </style>
+</head>
+<body>
+  <div class="content">
+    <h1>你好，世界！</h1>
+    <p class="title">这是一段使用自定义字体的文本。注意观察字体加载时，段落背景是否“跳动”。</p>
+    <p>在弱网环境下刷新页面，更容易观察到差异。</p>
+  </div>
+</body>
+</html>

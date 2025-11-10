@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>带调试日志的雪花飘落效果</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            width: 100%;
+            height: 100%;
+            background: url(http://mms0.baidu.com/it/u=4004612276,3764837023&fm=253&app=138&f=JPEG?w=889&h=500) no-repeat;
+            background-size: 100% 100%;
+        }
+
+        .snowflake {
+            position: absolute;
+            top: -10%;
+            color: #fff;
+            user-select: none;
+            pointer-events: none;
+            z-index: 9999;
+            animation: fall linear;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh);
+            }
+        }
+    </style>
+</head>
+<body>
+<script>
+    console.log('页面脚本开始执行');
+
+    // 配置参数
+    const CONFIG = {
+        MAX_SNOWFLAKES: 100,
+        CREATE_INTERVAL: 150,
+        MAX_LIFETIME: 15000
+    };
+
+    const container = document.body;
+    const snowflakes = new Set();
+    let animationId = null;
+    let isRunning = false;
+
+    function createSnowflake() {
+        const snowflake = document.createElement('div');
+        snowflake.classList.add('snowflake');
+        snowflake.textContent = '❄';
+
+        const size = Math.random() * 20 + 10;
+        const duration = Math.random() * 5 + 5;
+        const delay = Math.random() * 5;
+        const left = Math.random() * 100;
+
+        snowflake.style.left = `${left}%`;
+        snowflake.style.fontSize = `${size}px`;
+        snowflake.style.animationDuration = `${duration}s`;
+        snowflake.style.animationDelay = `${delay}s`;
+
+        container.appendChild(snowflake);
+        snowflakes.add(snowflake);
+
+        const lifetime = Math.min(duration * 1000 + delay * 1000, CONFIG.MAX_LIFETIME);
+        setTimeout(() => {
+            if (snowflake.parentElement) {
+                snowflake.parentElement.removeChild(snowflake);
+            }
+            snowflakes.delete(snowflake);
+        }, lifetime);
+    }
+
+    function animationLoop() {
+        if (snowflakes.size < CONFIG.MAX_SNOWFLAKES) {
+            createSnowflake();
+        }
+
+        animationId = requestAnimationFrame(() => {
+            setTimeout(animationLoop, CONFIG.CREATE_INTERVAL);
+        });
+    }
+
+    function startSnow() {
+        if (!isRunning) {
+            console.log('✅ startSnow: 启动雪花动画');
+            isRunning = true;
+            animationLoop();
+        }
+    }
+
+    function stopSnow() {
+        if (isRunning) {
+            console.log('🛑 stopSnow: 停止雪花动画');
+            isRunning = false;
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+                animationId = null;
+            }
+        } else {
+            console.log('ℹ️ stopSnow: 动画本就未运行');
+        }
+    }
+
+    // 👇 调试：打印初始状态
+    console.log('初始 visibility 状态:', document.visibilityState, 'hidden:', document.hidden);
+
+    // 👇 确保事件绑定成功
+    document.addEventListener('visibilitychange', () => {
+        console.log('🔄 visibilitychange 事件触发:', document.visibilityState);
+        if (document.hidden) {
+            console.log('👀 页面隐藏，准备暂停...');
+            stopSnow();
+        } else {
+            console.log('👁️ 页面可见，准备恢复...');
+            startSnow();
+        }
+    });
+
+    window.addEventListener('beforeunload', () => {
+        console.log('🧹 页面即将卸载，清理资源');
+        stopSnow();
+        snowflakes.forEach(flake => {
+            if (flake.parentElement) {
+                flake.parentElement.removeChild(flake);
+            }
+        });
+        snowflakes.clear();
+    });
+
+    // 启动动画
+    startSnow();
+</script>
+</body>
+</html>

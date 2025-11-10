@@ -1,0 +1,103 @@
+<body>
+    <h3>Canvas + Video(基于本地视频) 自动截取第4秒画面</h3>
+
+    <!-- 主视频：用户看到的，不受截图影响 -->
+    <video width="100%" id="mainVideo" controls></video>
+
+    <!-- 隐藏的 video：专门用于截图 -->
+    <video 
+        id="captureVideo" 
+        style="display:none"
+        crossorigin="anonymous"
+    ></video>
+    <div>
+        <img width="100%" id="img" src="" alt="截图将显示在这里" />
+    </div>
+
+    <script>
+        const mainVideo = document.getElementById("mainVideo");
+        const captureVideo = document.getElementById("captureVideo"); // 专用截图视频
+        const btn = document.getElementById("btn");
+        const img = document.getElementById("img");
+
+        // 设置两个视频的源（同源或支持CORS）
+        const videoSrc = './assets/video/lendingClub-Desktop-V722.mp4';
+        mainVideo.src = videoSrc;
+        captureVideo.src = videoSrc;
+
+        // 核心函数：用 captureVideo 截图
+        const captureFrame = async (timeInSeconds) => {
+            return new Promise((resolve) => {
+                const canvas = document.createElement("canvas");
+                const ctx = canvas.getContext("2d");
+
+                const onLoadedMetadata = () => {
+                    captureVideo.currentTime = timeInSeconds;
+                };
+
+                const onSeeked = () => {
+                    canvas.width = captureVideo.videoWidth;
+                    canvas.height = captureVideo.videoHeight;
+                    ctx.drawImage(captureVideo, 0, 0, canvas.width, canvas.height);
+
+                    const dataUrl = canvas.toDataURL("image/jpeg");
+
+                    // 清理
+                    captureVideo.removeEventListener("loadedmetadata", onLoadedMetadata);
+                    captureVideo.removeEventListener("seeked", onSeeked);
+                    captureVideo.removeEventListener("error", onError);
+
+                    canvas.width = 0;
+                    canvas.height = 0;
+
+                    resolve(dataUrl);
+                };
+
+                const onError = (err) => {
+                    console.error("截图失败", err);
+                    resolve("");
+                };
+
+                captureVideo.addEventListener("loadedmetadata", onLoadedMetadata);
+                captureVideo.addEventListener("seeked", onSeeked);
+                captureVideo.addEventListener("error", onError);
+
+                if (captureVideo.readyState >= 1) {
+                    onLoadedMetadata();
+                } else {
+                    captureVideo.load();
+                }
+            });
+        };
+
+        // 页面加载后自动截图
+        window.addEventListener("load", async () => {
+            const thumb = await captureFrame(4);
+            if (thumb) {
+                img.src = thumb;
+                mainVideo.poster = thumb;
+            }
+        });
+    </script>
+
+<!-- 
+<先导知识: 什么是 HTMLMediaElement ?>
+    它是一个 DOM 接口，为 <audio> 和 <video> 元素提供通用的属性、方法和事件，用于控制媒体的加载、播放、暂停、音量等。
+
+特点: 从父级 HTMLElement、Element、Node 和 EventTarget 继承属性。
+关系: EventTarget <== Node <== Element <== HTMLElement <== HTMLMediaElement
+MDN文档:https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement
+
+<常见的 HTMLMediaElement 事件>:
+    loadstart	         开始加载媒体	              初始化
+    loadedmetadata	     元数据加载完成 ✅	          可获取时长、分辨率
+    waiting	             需要数据但暂不可用	           显示加载动画
+    canplay	             可以开始播放（但可能卡）	    播放准备就绪
+    canplaythrough	     可流畅播放到底	              自动播放判断
+    seeking	             开始跳转（currentTime被设置） 显示“跳转中”状态
+    seeked	             跳转完成 ✅	                 截图、更新 UI
+    timeupdate	         播放时间变化	              更新进度条
+    ended	             播放结束	                 循环或推荐下一视频
+MDN文档: https://developer.mozilla.org/zh-CN/docs/Web/API/HTMLMediaElement/loadstart_event
+-->
+</body>
